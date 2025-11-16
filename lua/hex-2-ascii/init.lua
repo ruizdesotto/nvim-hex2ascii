@@ -67,6 +67,22 @@ local function get_visual_selection()
     end
 end
 
+local function escape_string(s)
+    -- Replace backslash first!
+    s = s:gsub("\\", "\\\\")
+    -- Replace newlines
+    s = s:gsub("\n", "\\n")
+    -- Replace carriage return
+    s = s:gsub("\r", "\\r")
+    -- Replace tabs
+    s = s:gsub("\t", "\\t")
+    -- Optional: replace other non-printable characters
+    s = s:gsub("[%z\1-\31\127]", function(c)
+        return string.format("\\x%02X", string.byte(c))
+    end)
+    return s
+end
+
 -- Function to show hex to ASCII conversion in a floating window
 local function show_hex_ascii()
     local selection = get_visual_selection()
@@ -90,7 +106,7 @@ local function show_hex_ascii()
         "",
         "Original hex: " .. selection:gsub("%s+", " "),
         "",
-        "ASCII (raw): " .. ascii_text,
+        "ASCII (raw): " .. escape_string(ascii_text),
         "ASCII (printable): " .. printable_text,
         "",
         "Length: " .. #ascii_text .. " bytes"
